@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía y Simulador del Bot — Tik tok: @sociodriver</title>
+  <style>
+    :root {
+      --bg-app: #141517;
+      --bg-surface: #1c1d21;
+      --bg-input: #28292d;
+      --bg-hover: #303238;
+      --border-subtle: #27282c;
+      --border-strong: #37393f;
+      --text-primary: #f3f4f6;
+      --text-secondary: #a1a5b0;
+      --text-muted: #727682;
+      --accent-lime: #c4f41c;
+      --accent-lime-hover: #b4e410;
+      --accent-lime-text: #111309;
+      --accent-blue: #3b82f6;
+      --accent-green: #2ecc71;
+      --accent-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0c0d0f;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-app);
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 104px;
+      overflow-x: hidden;
+    }
+
+    /* Marca de agua más grande con 2 líneas */
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+      opacity: 0.12;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 72px 20px;
+      padding: 44px 8px;
+      align-content: space-around;
+    }
+
+    .watermark-item {
+      font-size: 17px;
+      line-height: 1.28;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--accent-lime);
+      transform: rotate(-22deg);
+      text-align: center;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .watermark-footer {
+      text-align: center;
+      padding: 16px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 700;
+      color: var(--accent-lime);
+      opacity: 0.9;
+    }
+
+    /* Parpadeo suave para iconos ? verdes */
+    @keyframes blinkGreen {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(196, 244, 28, 0.55);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.94);
+        box-shadow: 0 0 10px 2px rgba(196, 244, 28, 0.25);
+      }
+    }
+
+    .q-blink-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-lime);
+      background-color: rgba(196, 244, 28, 0.1);
+      color: var(--accent-lime);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      animation: blinkGreen 1.65s infinite ease-in-out;
+    }
+
+    .q-blink-btn:hover {
+      background-color: var(--accent-lime);
+      color: var(--accent-lime-text);
+      animation: none;
+    }
+
+    /* Barra superior de guía interactiva */
+    .guide-toolbar {
+      background-color: #191a1e;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .mode-switch {
+      display: flex;
+      background-color: var(--bg-input);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background-color: var(--accent-lime);
+      color: var(--accent-lime-text);
+    }
+
+    .sim-pill-btn {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sim-pill-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .guide-banner {
+      margin: 10px 14px 4px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: rgba(196, 244, 28, 0.08);
+      border: 1px solid rgba(196, 244, 28, 0.28);
+      font-size: 12px;
+      line-height: 1.4;
+      color: #d9f99d;
+    }
+
+    .guide-banner strong {
+      color: var(--accent-lime);
+    }
+
+    /* Encabezado Perfiles */
+    .section-block {
+      padding: 12px 14px 6px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--accent-lime);
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+
+    .select-box {
+      width: 100%;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-lime {
+      background-color: var(--accent-lime);
+      color: var(--accent-lime-text);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-lime:hover {
+      background-color: var(--accent-lime-hover);
+    }
+
+    .btn-dark {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-dark:hover {
+      background-color: var(--bg-hover);
+    }
+
+    /* Pestañas CONDUCTOR / RANKING */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-top: 4px;
+    }
+
+    .tab-item {
+      text-align: center;
+      padding: 12px 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+    }
+
+    .tab-item.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent-lime);
+    }
+
+    /* Filas de parámetros numéricos */
+    .param-row {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .param-label {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .param-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .plus-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid #555964;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .plus-btn:hover {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+    }
+
+    .input-pill {
+      flex: 1;
+      background-color: var(--bg-input);
+      border-radius: 10px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid transparent;
+    }
+
+    .input-pill:focus-within {
+      border-color: rgba(196, 244, 28, 0.45);
+    }
+
+    .num-input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
+    }
+
+    .unit-badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+
+    .pin-a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background-color: var(--accent-blue);
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    .pin-a span {
+      transform: rotate(45deg);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .pin-b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      color: #0b1910;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Preferencias de precio */
+    .pref-row {
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .pref-row:hover {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .pref-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pref-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pref-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arrows-lime {
+      color: var(--accent-lime);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -2px;
+    }
+
+    .pref-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Tarjeta Tarifas dinámicas por km */
+    .dyn-card-wrap {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .dyn-card {
+      background-color: var(--bg-input);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .dyn-card:hover {
+      border-color: rgba(196, 244, 28, 0.35);
+    }
+
+    .dyn-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dyn-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dyn-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Switches y filtros */
+    .group-heading {
+      padding: 16px 14px 8px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .switch-row {
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .switch-text-wrap {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .switch-title {
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .switch-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .dotted-underline {
+      border-bottom: 1px dotted var(--text-secondary);
+      padding-bottom: 1px;
+    }
+
+    .switch-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: #6b707c;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.on {
+      background-color: var(--accent-lime);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch.on .toggle-knob {
+      transform: translateX(20px);
+      background-color: #141517;
+    }
+
+    /* Etiquetas a rechazar */
+    .tags-box-wrap {
+      padding: 8px 14px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tags-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .tags-label {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .tags-input {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .tags-helper {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* Intentos por servicio */
+    .attempts-card {
+      margin: 8px 14px 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .attempts-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .attempts-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .attempts-badge {
+      background-color: #264978;
+      color: #dbeafe;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--accent-lime);
+      cursor: pointer;
+      margin: 6px 0 8px;
+    }
+
+    .attempts-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Más ajustes */
+    .more-header {
+      padding: 16px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .more-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .more-close {
+      color: var(--text-secondary);
+      font-size: 16px;
+      padding: 4px 8px;
+    }
+
+    /* Barra inferior fija */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background-color: rgba(20, 21, 23, 0.96);
+      border-top: 1px solid var(--border-subtle);
+      padding: 10px 14px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 10px;
+      z-index: 25;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-reset {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background-color: var(--accent-lime);
+      color: var(--accent-lime-text);
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background-color: #1c1d20;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px;
+      color: var(--text-primary);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .base-rate-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+    }
+
+    .radio-option:last-child {
+      border-bottom: none;
+    }
+
+    .radio-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .radio-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radio-option.selected .radio-circle {
+      border-color: var(--accent-lime);
+    }
+
+    .radio-option.selected .radio-circle::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent-lime);
+    }
+
+    .tramo-header-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 30px 22px;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .tramo-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 30px 22px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .tramo-input {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 6px;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .remove-tramo-btn {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-tramo-btn {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+
+    .example-calc-box {
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .guide-tip-box {
+      background-color: var(--bg-input);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    .guide-tip-box strong {
+      color: var(--accent-lime);
+    }
+
+    .sim-ride-card {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sim-ride-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .pill-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .pill-accept {
+      background-color: rgba(46, 204, 113, 0.18);
+      color: #4ade80;
+    }
+
+    .pill-reject {
+      background-color: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+
+    .sim-meta {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <!-- Marca de agua en toda la pantalla -->
+  <div class="watermark-layer" aria-hidden="true">
+    <div class="watermark-item">Tik tok: @sociodriver<br />Whatsapp: (+591)75773809</div>
+    <div class="watermark-item">Tik tok: @sociodriver<br />Whatsapp: (+591)75773809</div>
+    <div class="watermark-item">Tik tok: @sociodriver<br />Whatsapp: (+591)75773809</div>
+    <div class="watermark-item">Tik tok: @sociodriver<br />Whatsapp: (+591)75773809</div>
+    <div class="watermark-item">Tik tok: @sociodriver<br />Whatsapp: (+591)75773809</div>
+    <div class="watermark-item">Tik tok: @sociodriver<br />Whatsapp: (+591)75773809</div>
+    <div class="watermark-item">Tik tok: @sociodriver<br />Whatsapp: (+591)75773809</div>
+    <div class="watermark-item">Tik tok: @sociodriver<br />Whatsapp: (+591)75773809</div>
+  </div>
+
+  <div class="phone-frame">
+    <!-- Barra superior interactiva -->
+    <div class="guide-toolbar">
+      <div class="mode-switch">
+        <button id="modeGuideBtn" class="mode-btn active" onclick="setInteractionMode('guide')">
+          Modo Guía
+        </button>
+        <button id="modeFreeBtn" class="mode-btn" onclick="setInteractionMode('free')">
+          Ajustar Libre
+        </button>
+      </div>
+      <button class="sim-pill-btn" onclick="openSimModal()">Probar Viajes</button>
+    </div>
+
+    <div id="guideBanner" class="guide-banner">
+      <strong>Guía interactiva:</strong> Activa o desactiva cualquier interruptor libremente y toca el botón verde <strong>?</strong> en cualquier opción para ver su explicación y sugerencia.
+    </div>
+
+    <!-- PERFILES -->
+    <div class="section-block">
+      <div class="section-title">Perfiles</div>
+      <div class="section-subtitle">Guarda o comparte la configuración del bot y las zonas del mapa.</div>
+      <div id="statusNote" class="status-note">Guía global lista · Toca cualquier ? verde para leer la ayuda</div>
+
+      <select id="profileSelect" class="select-box" onchange="handleProfileChange()">
+        <option value="">Seleccionar perfil</option>
+        <option value="equilibrado">Equilibrado (Uso diario)</option>
+        <option value="hora_pico">Hora Pico (Tarifa exigente y recogida corta)</option>
+        <option value="urbano_rapido">Tramos Cortos / Moto o Delivery</option>
+        <option value="fin_jornada">Fin de Jornada (Cerca de tu zona)</option>
+      </select>
+
+      <div class="btn-row-3">
+        <button class="btn-lime" onclick="applySelectedProfile()">Aplicar</button>
+        <button class="btn-dark" onclick="saveCustomProfile()">Guardar perfil</button>
+        <button class="btn-dark" onclick="deleteSelectedProfile()">Eliminar perfil</button>
+      </div>
+
+      <div class="btn-row-2">
+        <button class="btn-dark" onclick="exportConfig()">Exportar</button>
+        <button class="btn-dark" onclick="importConfig()">Importar</button>
+      </div>
+    </div>
+
+    <!-- PESTAÑAS CONDUCTOR / RANKING -->
+    <div class="tabs-bar">
+      <div id="tabConductor" class="tab-item active" onclick="switchTab('conductor')">CONDUCTOR</div>
+      <div id="tabRanking" class="tab-item" onclick="switchTab('ranking')">RANKING</div>
+    </div>
+
+    <!-- CONTENIDO PESTAÑA CONDUCTOR -->
+    <div id="conductorContent">
+      <!-- 1. Precio mínimo del servicio -->
+      <div class="param-row">
+        <div class="param-label">Precio mínimo del servicio</div>
+        <div class="param-controls">
+          <button class="q-blink-btn" onclick="openHelp('minPrice', event)" title="Explicación">?</button>
+          <div class="input-pill">
+            <input id="minPrice" type="number" class="num-input" value="10" min="0" step="1" onchange="syncStateFromInputs()" />
+            <span class="unit-badge">moneda local</span>
+          </div>
+          <button class="plus-btn" onclick="stepInput('minPrice', 1, event)" title="Sumar 1">+</button>
+        </div>
+      </div>
+
+      <!-- 2. Precio máximo del servicio -->
+      <div class="param-row">
+        <div class="param-label">Precio máximo del servicio</div>
+        <div class="param-controls">
+          <button class="q-blink-btn" onclick="openHelp('maxPrice', event)" title="Explicación">?</button>
+          <div class="input-pill">
+            <input id="maxPrice" type="number" class="num-input" value="100" min="0" step="5" onchange="syncStateFromInputs()" />
+            <span class="unit-badge">moneda local</span>
+          </div>
+          <button class="plus-btn" onclick="stepInput('maxPrice', 5, event)" title="Sumar 5">+</button>
+        </div>
+      </div>
+
+      <!-- 3. Distancia máxima al punto A (por defecto 1.5) -->
+      <div class="param-row">
+        <div class="param-label">Distancia máxima al punto A</div>
+        <div class="param-controls">
+          <button class="q-blink-btn" onclick="openHelp('maxDistA', event)" title="Explicación">?</button>
+          <div class="input-pill">
+            <input id="maxDistA" type="number" class="num-input" value="1.5" min="0" step="0.5" onchange="syncStateFromInputs()" />
+            <span class="unit-badge">km</span>
+            <span class="pin-a"><span>A</span></span>
+          </div>
+          <button class="plus-btn" onclick="stepInput('maxDistA', 0.5, event)" title="Sumar 0.5 km">+</button>
+        </div>
+      </div>
+
+      <!-- 4. Distancia máxima al punto B (por defecto 15) -->
+      <div class="param-row">
+        <div class="param-label">Distancia máxima al punto B</div>
+        <div class="param-controls">
+          <button class="q-blink-btn" onclick="openHelp('maxDistB', event)" title="Explicación">?</button>
+          <div class="input-pill">
+            <input id="maxDistB" type="number" class="num-input" value="15" min="0" step="1" onchange="syncStateFromInputs()" />
+            <span class="unit-badge">km</span>
+            <span class="pin-b">B</span>
+          </div>
+          <button class="plus-btn" onclick="stepInput('maxDistB', 1, event)" title="Sumar 1 km">+</button>
+        </div>
+      </div>
+
+      <!-- 5. Tiempo de llegada -->
+      <div class="param-row">
+        <div class="param-label">Tiempo de llegada</div>
+        <div class="param-controls">
+          <button class="q-blink-btn" onclick="openHelp('arrivalTime', event)" title="Explicación">?</button>
+          <div class="input-pill">
+            <input id="arrivalTime" type="number" class="num-input" value="0" min="0" step="1" onchange="syncStateFromInputs()" />
+            <span class="unit-badge">min</span>
+          </div>
+          <button class="plus-btn" onclick="stepInput('arrivalTime', 1, event)" title="Sumar 1 min">+</button>
+        </div>
+      </div>
+
+      <!-- 6. Preferencias de precio -->
+      <div class="pref-row" onclick="handlePrefClick()">
+        <div class="pref-left">
+          <button class="q-blink-btn" onclick="openHelp('pricePref', event)" title="Explicación">?</button>
+          <span class="pref-label">Preferencias de precio</span>
+        </div>
+        <div class="pref-right">
+          <span class="arrows-lime">↑↓</span>
+          <span id="pricePrefDisplay" class="pref-value">Precio por km (B)</span>
+        </div>
+      </div>
+
+      <!-- 7. Tarjeta Tarifas dinámicas por km -->
+      <div class="dyn-card-wrap">
+        <div class="dyn-card" onclick="handleDynCardClick(event)">
+          <div class="dyn-left">
+            <span class="arrows-lime">↑↓</span>
+            <div>
+              <div class="dyn-title">Tarifas dinámicas por km</div>
+              <div id="dynSummaryText" class="dyn-sub">Base: 3.5 / km · 3 tramos activos</div>
+            </div>
+          </div>
+          <button class="q-blink-btn" onclick="openHelp('dynamicRates', event)" title="Explicación">?</button>
+        </div>
+      </div>
+
+      <!-- 8. ¿Qué opciones de precios deseas ofrecer? -->
+      <div class="group-heading">¿Qué opciones de precios deseas ofrecer?</div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('offerMinPrice')">
+          <div class="switch-title">Ofertar al precio mínimo del servicio</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('offerMinPrice', event)" title="Explicación">?</button>
+          <div id="sw-offerMinPrice" class="toggle-switch on" onclick="toggleSwitch('offerMinPrice')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('offerMaxPrice')">
+          <div class="switch-title">Ofertar al precio máximo permitido</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('offerMaxPrice', event)" title="Explicación">?</button>
+          <div id="sw-offerMaxPrice" class="toggle-switch" onclick="toggleSwitch('offerMaxPrice')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('autoUpdateServices')">
+          <div class="switch-title">Actualizar servicios automáticamente</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('autoUpdateServices', event)" title="Explicación">?</button>
+          <div id="sw-autoUpdateServices" class="toggle-switch on" onclick="toggleSwitch('autoUpdateServices')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('soundOnAccept')">
+          <div class="switch-title">Reproducir Sonido al Aceptar Viaje</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('soundOnAccept', event)" title="Explicación">?</button>
+          <div id="sw-soundOnAccept" class="toggle-switch" onclick="toggleSwitch('soundOnAccept')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('muteUpdateSound')">
+          <div class="switch-title">Desactivar el sonido de actualización</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('muteUpdateSound', event)" title="Explicación">?</button>
+          <div id="sw-muteUpdateSound" class="toggle-switch on" onclick="toggleSwitch('muteUpdateSound')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('hideNonMatching')">
+          <div class="switch-title">Ocultar servicios que no coinciden con la configuración</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('hideNonMatching', event)" title="Explicación">?</button>
+          <div id="sw-hideNonMatching" class="toggle-switch on" onclick="toggleSwitch('hideNonMatching')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('avoidLowRating')">
+          <div class="switch-title"><span class="dotted-underline">Evitar clientes con calificación inferior a 4 ★</span></div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('avoidLowRating', event)" title="Explicación">?</button>
+          <div id="sw-avoidLowRating" class="toggle-switch on" onclick="toggleSwitch('avoidLowRating')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('avoidFewTrips')">
+          <div class="switch-title"><span class="dotted-underline">Evitar clientes con menos de 15 viajes</span></div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('avoidFewTrips', event)" title="Explicación">?</button>
+          <div id="sw-avoidFewTrips" class="toggle-switch on" onclick="toggleSwitch('avoidFewTrips')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('avoidDescriptions')">
+          <div class="switch-title">Evitar servicios con descripciones</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('avoidDescriptions', event)" title="Explicación">?</button>
+          <div id="sw-avoidDescriptions" class="toggle-switch on" onclick="toggleSwitch('avoidDescriptions')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('avoidMultiStops')">
+          <div class="switch-title">Evitar servicios con múltiples destinos</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('avoidMultiStops', event)" title="Explicación">?</button>
+          <div id="sw-avoidMultiStops" class="toggle-switch on" onclick="toggleSwitch('avoidMultiStops')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('filterTags')">
+          <div class="switch-title">Filtrar etiquetas</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('filterTags', event)" title="Explicación">?</button>
+          <div id="sw-filterTags" class="toggle-switch on" onclick="toggleSwitch('filterTags')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <!-- Etiquetas a rechazar -->
+      <div class="tags-box-wrap">
+        <div class="tags-top-row">
+          <label for="tagsInput" class="tags-label">Etiquetas a rechazar</label>
+          <button class="q-blink-btn" onclick="openHelp('tagsToReject', event)" title="Explicación">?</button>
+        </div>
+        <input
+          id="tagsInput"
+          type="text"
+          class="tags-input"
+          value="Mascota,silla,mesa"
+          onchange="syncStateFromInputs()"
+        />
+        <div class="tags-helper">Sepáralas con comas.</div>
+      </div>
+
+      <!-- Limitar los intentos por servicio -->
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('limitAttempts')">
+          <div class="switch-title">Limitar los intentos por servicio</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('limitAttempts', event)" title="Explicación">?</button>
+          <div id="sw-limitAttempts" class="toggle-switch on" onclick="toggleSwitch('limitAttempts')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="attempts-card">
+        <div class="attempts-top">
+          <span>Cantidad máxima de intentos</span>
+          <div class="attempts-right">
+            <span id="attemptsBadge" class="attempts-badge">2 intentos</span>
+            <button class="q-blink-btn" onclick="openHelp('maxAttempts', event)" title="Explicación">?</button>
+          </div>
+        </div>
+        <input
+          id="maxAttemptsSlider"
+          type="range"
+          min="1"
+          max="10"
+          value="2"
+          class="range-slider"
+          oninput="updateAttemptsBadge()"
+        />
+        <div class="attempts-hint">Mantén pulsada la barra para ajustar los intentos.</div>
+      </div>
+
+      <!-- Oferta semiautomática, Oferta múltiple y Mostrar botón flotante -->
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('semiAutoOffer')">
+          <div class="switch-title">Oferta semiautomática</div>
+          <div class="switch-sub">Al pulsar el lápiz, envía la tarifa calculada. Apagada, permite ingresar el monto.</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('semiAutoOffer', event)" title="Explicación">?</button>
+          <div id="sw-semiAutoOffer" class="toggle-switch" onclick="toggleSwitch('semiAutoOffer')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('multiOffer')">
+          <div class="switch-title">Oferta múltiple</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('multiOffer', event)" title="Explicación">?</button>
+          <div id="sw-multiOffer" class="toggle-switch on" onclick="toggleSwitch('multiOffer')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-text-wrap" onclick="toggleSwitch('floatingButton')">
+          <div class="switch-title">Mostrar botón flotante</div>
+        </div>
+        <div class="switch-actions">
+          <button class="q-blink-btn" onclick="openSwitchHelp('floatingButton', event)" title="Explicación">?</button>
+          <div id="sw-floatingButton" class="toggle-switch" onclick="toggleSwitch('floatingButton')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <!-- Más ajustes -->
+      <div class="more-header" onclick="toggleMoreSection()">
+        <span class="more-title">Más ajustes</span>
+        <span id="moreToggleIcon" class="more-close">✕</span>
+      </div>
+
+      <div id="moreSettingsBody">
+        <div class="switch-row">
+          <div class="switch-text-wrap" onclick="toggleSwitch('manualMode')">
+            <div class="switch-title">Modo manual</div>
+          </div>
+          <div class="switch-actions">
+            <button class="q-blink-btn" onclick="openSwitchHelp('manualMode', event)" title="Explicación">?</button>
+            <div id="sw-manualMode" class="toggle-switch" onclick="toggleSwitch('manualMode')"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-text-wrap" onclick="toggleSwitch('voiceAssist')">
+            <div class="switch-title">Asistencia por voz</div>
+          </div>
+          <div class="switch-actions">
+            <button class="q-blink-btn" onclick="openSwitchHelp('voiceAssist', event)" title="Explicación">?</button>
+            <div id="sw-voiceAssist" class="toggle-switch on" onclick="toggleSwitch('voiceAssist')"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-text-wrap" onclick="toggleSwitch('autoOpenMap')">
+            <div class="switch-title">Abrir mapa automáticamente</div>
+          </div>
+          <div class="switch-actions">
+            <button class="q-blink-btn" onclick="openSwitchHelp('autoOpenMap', event)" title="Explicación">?</button>
+            <div id="sw-autoOpenMap" class="toggle-switch" onclick="toggleSwitch('autoOpenMap')"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-text-wrap" onclick="toggleSwitch('noPencil')">
+            <div class="switch-title">Sin lápiz</div>
+          </div>
+          <div class="switch-actions">
+            <button class="q-blink-btn" onclick="openSwitchHelp('noPencil', event)" title="Explicación">?</button>
+            <div id="sw-noPencil" class="toggle-switch on" onclick="toggleSwitch('noPencil')"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-text-wrap" onclick="toggleSwitch('allowDecimals')">
+            <div class="switch-title">Permitir decimales</div>
+          </div>
+          <div class="switch-actions">
+            <button class="q-blink-btn" onclick="openSwitchHelp('allowDecimals', event)" title="Explicación">?</button>
+            <div id="sw-allowDecimals" class="toggle-switch" onclick="toggleSwitch('allowDecimals')"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="watermark-footer">
+        Tik tok: @sociodriver<br />
+        Whatsapp: (+591)75773809
+      </div>
+    </div>
+
+    <!-- CONTENIDO PESTAÑA RANKING -->
+    <div id="rankingContent" style="display: none; padding: 16px;">
+      <div class="guide-tip-box">
+        <strong>Pestaña RANKING:</strong> Simula cómo responden tus filtros y opciones de oferta (semiautomática, multioferta y botón flotante) ante viajes reales.<br /><br />
+        <strong>Tik tok:</strong> @sociodriver<br />
+        <strong>Whatsapp:</strong> (+591)75773809
+      </div>
+      <button class="btn-lime" style="width: 100%;" onclick="openSimModal()">
+        Abrir Simulador de Solicitudes en Vivo
+      </button>
+    </div>
+
+    <!-- BARRA INFERIOR FIJA -->
+    <div class="bottom-bar">
+      <button class="btn-reset" onclick="resetDefaultConfig()">Restablecer</button>
+      <button class="btn-save" onclick="saveConfigAndSimulate()">Guardar configuración</button>
+    </div>
+  </div>
+
+  <!-- MODAL 1: PREFERENCIAS DE PRECIO -->
+  <div id="prefModal" class="modal-backdrop" onclick="backdropClose(event, 'prefModal')">
+    <div class="modal-card">
+      <div class="modal-title">Preferencias de precio</div>
+      <div id="prefOptionsList"></div>
+      <div class="guide-tip-box" style="margin-top: 12px;">
+        <strong>¿Cómo elegirlo?</strong><br />
+        • <em>Precio por km (B):</em> calcula según la distancia del viaje (punto B).<br />
+        • <em>Precio por km (A+B):</em> suma la recogida hasta A más el recorrido hasta B.<br />
+        • <em>Precio del cliente / 1er / 2do / 3er precio:</em> toma como referencia la oferta o escalones sugeridos.
+      </div>
+      <div class="modal-footer-right">
+        <button class="btn-lime" onclick="closeModal('prefModal')">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TARIFAS DINÁMICAS -->
+  <div id="dynModal" class="modal-backdrop" onclick="backdropClose(event, 'dynModal')">
+    <div class="modal-card">
+      <div class="modal-title">Tarifas dinámicas</div>
+      <div class="modal-sub" style="color: var(--text-primary); font-weight: 600;">Precio por km (B)</div>
+
+      <div class="base-rate-top-row">
+        <span class="modal-sub" style="margin-bottom:0;">Tarifa por km</span>
+        <button class="q-blink-btn" onclick="openDynBaseHelp(event)" title="Explicación">?</button>
+      </div>
+
+      <div class="input-pill" style="border-color: var(--accent-lime); margin-bottom: 6px;">
+        <input id="baseRatePerKm" type="number" step="0.1" class="num-input" value="3.5" onchange="updateDynSummary()" />
+      </div>
+      <div class="modal-sub">Se usa cuando no hay tramos o se supera el último límite.</div>
+
+      <div class="modal-title" style="font-size: 16px; margin-top: 12px;">Tarifas por distancia</div>
+      <div class="tramo-header-grid">
+        <span>Desde (km)</span>
+        <span>Hasta (km)</span>
+        <span>Tarifa/km</span>
+        <span></span>
+        <span></span>
+      </div>
+      <div id="tramosList"></div>
+
+      <button class="add-tramo-btn" onclick="addTramo()">+ Agregar tramo</button>
+
+      <div id="dynExampleBox" class="example-calc-box"></div>
+
+      <div class="modal-footer-right">
+        <button class="btn-lime" onclick="saveDynamicRatesModal()">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: EXPLICACIÓN DE PARÁMETRO / AJUSTE -->
+  <div id="helpModal" class="modal-backdrop" onclick="backdropClose(event, 'helpModal')">
+    <div class="modal-card">
+      <div id="helpTitle" class="modal-title">Guía del parámetro</div>
+      <div id="helpBody" class="guide-tip-box"></div>
+      <div id="helpCurrentCheck" class="example-calc-box"></div>
+      <div class="modal-footer-right">
+        <button class="btn-lime" onclick="closeModal('helpModal')">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SIMULADOR DE SOLICITUDES -->
+  <div id="simModal" class="modal-backdrop" onclick="backdropClose(event, 'simModal')">
+    <div class="modal-card">
+      <div class="modal-title">Simulador · Tik tok: @sociodriver</div>
+      <div id="simConfigSummary" class="example-calc-box"></div>
+      <div id="simRidesContainer"></div>
+      <div class="modal-footer-right">
+        <button class="btn-lime" onclick="closeModal('simModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRICE_PREFS = [
+      "Precio del cliente",
+      "Primer precio",
+      "Segundo precio",
+      "Tercer precio",
+      "Precio por km (B)",
+      "Precio por km (A+B)"
+    ];
+
+    const HELP_DATA = {
+      minPrice: {
+        title: "Precio mínimo del servicio",
+        desc: "Filtra y descarta ofertas por debajo del monto mínimo que aceptas cobrar por un viaje. Evita viajes de precios por debajo de tu mínimo aceptable que no cubren tu tiempo o gasto operativo.",
+        tip: "Revisa los precios que se ofrecen en la lista de viaje y establece un precio un poco mayor (ej. si muchos ofrecen 8, ponle 10 como precio mínimo en tu moneda)."
+      },
+      maxPrice: {
+        title: "Precio máximo del servicio",
+        desc: "Define el tope máximo del precio que estás dispuesto a aceptar. Definir este tope máximo te ayudará a no caer en pedidos falsos o estafas.",
+        tip: "Si trabajas con viajes de distancia corta o media define un tope de 50 y si trabajas con viajes de distancias más largas puedes definir un tope de 100 (según tu moneda)."
+      },
+      maxDistA: {
+        title: "Distancia máxima al punto A",
+        desc: "Define qué tan lejos irás a recoger al pasajero desde tu ubicación actual.",
+        tip: "En lugares de alto tráfico o centros de ciudad baja hasta 1 km o menos. En lugares más alejados establece una distancia máxima de 2 km o un poco más."
+      },
+      maxDistB: {
+        title: "Distancia máxima al punto B",
+        desc: "Define la distancia máxima de los viajes que quieres realizar. Es la distancia total desde el punto A hasta el punto B.",
+        tip: "Mientras más largos son los viajes los pasajeros quieren pagar menos, entonces establece un límite corto o medio pero trata de no hacer viajes tan largos."
+      },
+      arrivalTime: {
+        title: "Tiempo de llegada",
+        desc: "Al colocar un tiempo de llegada el bot le indicará este tiempo al pasajero aunque no sea real.",
+        tip: "Déjalo en 0 para que inDrive establezca el tiempo estimado de llegada. O puedes colocar 2 o 3 siempre y cuando tu distancia al punto A no sea más de 1.5 o 2 km."
+      },
+      pricePref: {
+        title: "Preferencias de precio",
+        desc: "Define qué referencia o cálculo usará el bot para fijar o evaluar la oferta (precio del cliente, 1er/2do/3er precio, precio por km según B o precio por km sumando A+B).",
+        tip: "Elige Precio por km (B) o (A+B) cuando trabajes con tarifas calculadas por distancia, o Precio del cliente / escalones según tu estrategia en la ciudad."
+      },
+      dynamicRates: {
+        title: "Tarifas dinámicas por km",
+        desc: "Calcula tarifas según los tramos de distancia configurados (Desde / Hasta) o aplica la tarifa base si no hay tramos o se supera el último límite.",
+        tip: "Ejemplo: 0 a 4 km a 3.5 (4 km → 14); 4.1 a 7 km a 3.2 (5 km → 16); 7.1 a 15 km a 3 (10 km → 30)."
+      },
+      tagsToReject: {
+        title: "Etiquetas a rechazar",
+        desc: "Filtra solicitudes que incluyan etiquetas o palabras clave que no deseas aceptar, separadas por comas.",
+        tip: "Escribe cada etiqueta separada por coma (ej. Mascota,silla,mesa) para filtrar automáticamente esas solicitudes."
+      },
+      maxAttempts: {
+        title: "Cantidad máxima de intentos",
+        desc: "Controla cuántas veces intentará el bot ofertar o insistir en un mismo servicio.",
+        tip: "Mantén en 2 intentos como máximo."
+      }
+    };
+
+    const SWITCH_HELP = {
+      offerMinPrice: {
+        label: "Ofertar al precio mínimo del servicio",
+        desc: "Cuando hay viajes por debajo de tu precio mínimo establecido, el bot buscará ofertar al menos tu precio mínimo.",
+        tip: "Mantenlo siempre activado para ofertar y no perder viajes que puedes contraofertar y mejorar el mínimo."
+      },
+      offerMaxPrice: {
+        label: "Ofertar al precio máximo permitido",
+        desc: "El bot ofertará el precio máximo de las opciones que aparecen en la pantalla aunque esta opción no cumpla con tu precio por km establecido.",
+        tip: "Mantenlo desactivado ya que muchas veces ni el precio más alto de la pantalla es un precio aceptable."
+      },
+      autoUpdateServices: {
+        label: "Actualizar servicios automáticamente",
+        desc: "Esto refresca la lista de viajes de manera constante.",
+        tip: "Mantenlo activado para cargar siempre los viajes más recientes."
+      },
+      soundOnAccept: {
+        label: "Reproducir Sonido al Aceptar Viaje",
+        desc: "Reproduce un sonido de alerta cuando el bot logra tomar un viaje.",
+        tip: "Depende de cada uno activar o desactivar esta opción."
+      },
+      muteUpdateSound: {
+        label: "Desactivar el sonido de actualización",
+        desc: "Desactiva el sonido cuando ingresa o se actualiza un viaje en la lista.",
+        tip: "Si te molesta ese sonido constante es mejor activar esta opción para apagar este sonido."
+      },
+      hideNonMatching: {
+        label: "Ocultar servicios que no coinciden con la configuración",
+        desc: "Oculta las solicitudes que no cumplen con los filtros establecidos.",
+        tip: "Útil para mantener la pantalla limpia y enfocarte solo en viajes que encajan con tus reglas."
+      },
+      avoidLowRating: {
+        label: "Evitar clientes con calificación inferior a 4 ★",
+        desc: "Evita los clientes por debajo de la calificación definida; puedes presionar en el número y tú mismo colocar la calificación que desees.",
+        tip: "Utilízalo para filtrar malos clientes principalmente en horarios nocturnos y/o zonas peligrosas."
+      },
+      avoidFewTrips: {
+        label: "Evitar clientes con menos de 15 viajes",
+        desc: "Evita clientes novatos según el número de viajes que tú definas.",
+        tip: "Utilízalo para mayor seguridad: muchas cuentas falsas desde donde se cometen delitos son usuarios con menos de 15 viajes."
+      },
+      avoidDescriptions: {
+        label: "Evitar servicios con descripciones",
+        desc: "Evita cualquier comentario que haya introducido el pasajero al momento de solicitar un viaje, comentarios como: comprar algo, llevar algo, 10 personas, maletero, etc.",
+        tip: "Evita siempre los viajes con comentarios porque en general son peticiones que no compensan el precio que quieren pagar."
+      },
+      avoidMultiStops: {
+        label: "Evitar servicios con múltiples destinos",
+        desc: "Evita viajes con paradas intermedias o múltiples destinos.",
+        tip: "Es mejor evitar este tipo de servicios porque te hacen perder tiempo y muchas veces no compensa el precio que quieren pagar."
+      },
+      filterTags: {
+        label: "Filtrar etiquetas",
+        desc: 'Filtra las etiquetas que vienen por defecto en inDrive como por ejemplo "5 pasajeros", "Mascotas", etc.',
+        tip: "Mantenlo activado para evitar etiquetas no deseadas o actívalo y anota cuáles son las etiquetas que quieres evitar."
+      },
+      limitAttempts: {
+        label: "Limitar los intentos por servicio",
+        desc: "Limita cuántas veces el bot intenta ofertar sobre el mismo servicio.",
+        tip: "Combínalo con Cantidad máxima de intentos (máximo 2 intentos recomendado)."
+      },
+      semiAutoOffer: {
+        label: "Oferta semiautomática",
+        desc: "En ciudades donde aparece la opción del lápiz, cuando esta opción está activada y con el bot apagado, al presionar el lápiz el bot automáticamente anotará y ofrecerá el monto según tu configuración de precios. Si está desactivada, podrás anotar manualmente el precio en la opción del lápiz.",
+        tip: "Si tu ciudad tiene la opción del lápiz es mejor tenerlo activado; si no tienes opción de lápiz mantenlo desactivado."
+      },
+      multiOffer: {
+        label: "Oferta múltiple",
+        desc: "Permite que el bot realice hasta 3 ofertas simultáneamente.",
+        tip: "Actívalo pero ten en cuenta que el bot tiene que tomarse su tiempo para confirmar el servicio aceptado y descartar los otros antes de que te aparezca el viaje en tu pantalla."
+      },
+      floatingButton: {
+        label: "Mostrar botón flotante",
+        desc: "Al activarlo aparece el botón flotante para activar y desactivar el bot.",
+        tip: "Es mejor tenerlo activado para tener siempre a mano la opción de activar o desactivar el bot."
+      },
+      manualMode: {
+        label: "Modo manual",
+        desc: "Al activar el modo manual se activa el modo semiautomático: el bot filtrará y analizará cada viaje y te lo pondrá en pantalla para que tú en última instancia ofertes o rechaces.",
+        tip: "Utilízalo en lugares con tráfico muy pesado o en zonas de difícil acceso para revisar manualmente los puntos de recogida y destino."
+      },
+      voiceAssist: {
+        label: "Asistencia por voz",
+        desc: "Activa el asistente de voz para avisarte el por qué está filtrando los viajes.",
+        tip: "Si no te molesta la voz déjalo activado."
+      },
+      autoOpenMap: {
+        label: "Abrir mapa automáticamente",
+        desc: "Abre el mapa inmediatamente después de aceptar el viaje.",
+        tip: "Depende de cada uno activarlo o desactivarlo."
+      },
+      noPencil: {
+        label: "Sin lápiz",
+        desc: "Esta opción es para avisar al bot si en tu ciudad existe o no la opción del lápiz: si en tu ciudad no existe la opción del lápiz debes activar esta opción; si sí tienes la opción del lápiz, mantenla desactivada.",
+        tip: "Actívala si tu app/ciudad no muestra el lápiz; desactívala si sí está disponible."
+      },
+      allowDecimals: {
+        label: "Permitir decimales",
+        desc: "Permite ofrecer precios con decimales.",
+        tip: "Mantenlo desactivado."
+      }
+    };
+
+    let state = {
+      mode: "guide",
+      pricePref: "Precio por km (B)",
+      baseRate: 3.5,
+      tramos: [
+        {
+          from: 0,
+          to: 4,
+          rate: 3.5,
+          helpText: "Aquí le estamos diciendo al bot que cualquier viaje de 0 a 4 km busque cobrar 3.5 (ej. un viaje de 4 km buscará cobrar 14).",
+          exampleKm: 4
+        },
+        {
+          from: 4.1,
+          to: 7,
+          rate: 3.2,
+          helpText: "Aquí le estamos diciendo al bot que cualquier viaje de 4.1 a 7 km busque cobrar 3.2 (ej. un viaje de 5 km buscará cobrar 16).",
+          exampleKm: 5
+        },
+        {
+          from: 7.1,
+          to: 15,
+          rate: 3,
+          helpText: "Aquí le estamos diciendo al bot que cualquier viaje de 7.1 a 15 km busque cobrar 3 (ej. un viaje de 10 km buscará cobrar 30).",
+          exampleKm: 10
+        }
+      ],
+      switches: {
+        offerMinPrice: true,
+        offerMaxPrice: false,
+        autoUpdateServices: true,
+        soundOnAccept: false,
+        muteUpdateSound: true,
+        hideNonMatching: true,
+        avoidLowRating: true,
+        avoidFewTrips: true,
+        avoidDescriptions: true,
+        avoidMultiStops: true,
+        filterTags: true,
+        limitAttempts: true,
+        semiAutoOffer: false,
+        multiOffer: true,
+        floatingButton: false,
+        manualMode: false,
+        voiceAssist: true,
+        autoOpenMap: false,
+        noPencil: true,
+        allowDecimals: false
+      }
+    };
+
+    const PRESETS = {
+      equilibrado: {
+        minPrice: 10, maxPrice: 100, maxDistA: 1.5, maxDistB: 15, arrivalTime: 0,
+        pricePref: "Precio por km (B)", baseRate: 3.5
+      },
+      hora_pico: {
+        minPrice: 12, maxPrice: 100, maxDistA: 1, maxDistB: 10, arrivalTime: 0,
+        pricePref: "Precio por km (A+B)", baseRate: 4.0
+      },
+      urbano_rapido: {
+        minPrice: 10, maxPrice: 50, maxDistA: 1, maxDistB: 6, arrivalTime: 0,
+        pricePref: "Precio por km (B)", baseRate: 3.5
+      },
+      fin_jornada: {
+        minPrice: 10, maxPrice: 50, maxDistA: 1.5, maxDistB: 5, arrivalTime: 0,
+        pricePref: "Precio del cliente", baseRate: 3.5
+      }
+    };
+
+    function setInteractionMode(mode) {
+      state.mode = mode;
+      document.getElementById("modeGuideBtn").classList.toggle("active", mode === "guide");
+      document.getElementById("modeFreeBtn").classList.toggle("active", mode === "free");
+      const banner = document.getElementById("guideBanner");
+      if (mode === "guide") {
+        banner.style.display = "block";
+        banner.innerHTML = '<strong>Guía interactiva:</strong> Activa o desactiva cualquier interruptor libremente y toca el botón verde <strong>?</strong> en cualquier opción para ver su explicación y sugerencia.';
+      } else {
+        banner.style.display = "none";
+      }
+    }
+
+    function stepInput(id, delta, ev) {
+      if (ev) ev.stopPropagation();
+      const el = document.getElementById(id);
+      const current = parseFloat(el.value) || 0;
+      const next = Math.max(0, +(current + delta).toFixed(2));
+      el.value = next;
+      setStatus(`Actualizado ${id}: ${next}`);
+    }
+
+    function syncStateFromInputs() {
+      setStatus("Valores sincronizados en el simulador");
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusNote").textContent = msg;
+    }
+
+    function handlePrefClick() {
+      openPrefModal();
+    }
+
+    function openPrefModal() {
+      const container = document.getElementById("prefOptionsList");
+      container.innerHTML = "";
+      PRICE_PREFS.forEach((opt) => {
+        const div = document.createElement("div");
+        div.className = "radio-option" + (state.pricePref === opt ? " selected" : "");
+        div.onclick = () => {
+          state.pricePref = opt;
+          document.getElementById("pricePrefDisplay").textContent = opt;
+          setStatus(`Preferencia de precio: ${opt}`);
+          openPrefModal();
+        };
+        div.innerHTML = `<span class="radio-label">${opt}</span><span class="radio-circle"></span>`;
+        container.appendChild(div);
+      });
+      document.getElementById("prefModal").classList.add("open");
+    }
+
+    function handleDynCardClick(ev) {
+      if (ev.target.classList.contains("q-blink-btn")) return;
+      openDynModal();
+    }
+
+    function openDynModal() {
+      document.getElementById("baseRatePerKm").value = state.baseRate;
+      renderTramos();
+      updateDynSummary();
+      document.getElementById("dynModal").classList.add("open");
+    }
+
+    function openDynBaseHelp(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById("helpTitle").textContent = "Tarifa por km (Precio superior)";
+      document.getElementById("helpBody").innerHTML =
+        `<strong>Explicación:</strong><br />Aquí debes colocar tu precio por km más alto de todos los rangos que hayas establecido.`;
+      document.getElementById("helpCurrentCheck").innerHTML =
+        `Valor actual en Tarifa por km: <strong>${document.getElementById("baseRatePerKm").value}</strong>.`;
+      document.getElementById("helpModal").classList.add("open");
+    }
+
+    function openTramoHelp(idx, ev) {
+      if (ev) ev.stopPropagation();
+      const t = state.tramos[idx];
+      if (!t) return;
+      const defaultMsg =
+        t.helpText ||
+        `Aquí le indicas al bot que para viajes desde ${t.from} hasta ${t.to} km busque cobrar ${t.rate} por km.`;
+      const refKm = t.exampleKm || t.to || 4;
+      const refTotal = +(refKm * t.rate).toFixed(2);
+
+      document.getElementById("helpTitle").textContent = `Rango ${idx + 1}: ${t.from} a ${t.to} km`;
+      document.getElementById("helpBody").innerHTML = `<strong>Explicación:</strong><br />${defaultMsg}`;
+      document.getElementById("helpCurrentCheck").innerHTML =
+        `Configuración actual del rango: <strong>${t.from} – ${t.to} km</strong> a <strong>${t.rate}</strong>/km (ej. ${refKm} km → <strong>${refTotal}</strong>).`;
+      document.getElementById("helpModal").classList.add("open");
+    }
+
+    function renderTramos() {
+      const list = document.getElementById("tramosList");
+      list.innerHTML = "";
+      state.tramos.forEach((t, idx) => {
+        const row = document.createElement("div");
+        row.className = "tramo-row";
+        row.innerHTML = `
+          <input type="number" step="0.1" class="tramo-input" value="${t.from}" onchange="updateTramoField(${idx}, 'from', this.value)" />
+          <input type="number" step="0.1" class="tramo-input" value="${t.to}" onchange="updateTramoField(${idx}, 'to', this.value)" />
+          <input type="number" step="0.1" class="tramo-input" value="${t.rate}" onchange="updateTramoField(${idx}, 'rate', this.value)" />
+          <button class="q-blink-btn" style="width:26px;height:26px;font-size:13px;" onclick="openTramoHelp(${idx}, event)" title="Explicación del rango">?</button>
+          <button class="remove-tramo-btn" onclick="removeTramo(${idx})" title="Eliminar tramo">×</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateTramoField(idx, field, val) {
+      state.tramos[idx][field] = parseFloat(val) || 0;
+      delete state.tramos[idx].helpText;
+      updateDynSummary();
+    }
+
+    function addTramo() {
+      const last = state.tramos[state.tramos.length - 1];
+      const nextFrom = last ? +(last.to + 0.1).toFixed(1) : 0;
+      const nextTo = +(nextFrom + 10).toFixed(1);
+      state.tramos.push({
+        from: nextFrom,
+        to: nextTo,
+        rate: state.baseRate,
+        exampleKm: nextFrom
+      });
+      renderTramos();
+      updateDynSummary();
+    }
+
+    function removeTramo(idx) {
+      state.tramos.splice(idx, 1);
+      renderTramos();
+      updateDynSummary();
+    }
+
+    function getRateForDistance(km) {
+      for (const t of state.tramos) {
+        if (km >= t.from && km <= t.to) {
+          return { rate: t.rate, label: `Tramo ${t.from}–${t.to} km` };
+        }
+      }
+      return { rate: state.baseRate, label: "Tarifa superior / base" };
+    }
+
+    function updateDynSummary() {
+      const baseInput = document.getElementById("baseRatePerKm");
+      if (baseInput) state.baseRate = parseFloat(baseInput.value) || 0;
+
+      const sampleKm = 4;
+      const match = getRateForDistance(sampleKm);
+      const calc = +(sampleKm * match.rate).toFixed(2);
+
+      const exBox = document.getElementById("dynExampleBox");
+      if (exBox) {
+        exBox.innerHTML =
+          `Ejemplo: un viaje de <strong>${sampleKm} km</strong> (${match.label}) → ${match.rate} × ${sampleKm} = <strong>${calc}</strong>.<br />` +
+          `Toca el botón verde <strong>?</strong> junto a la tarifa superior o a cada rango para ver su explicación.`;
+      }
+
+      document.getElementById("dynSummaryText").textContent =
+        `Base: ${state.baseRate} / km · ${state.tramos.length} tramos activos`;
+    }
+
+    function saveDynamicRatesModal() {
+      updateDynSummary();
+      setStatus("Tarifas dinámicas actualizadas");
+      closeModal("dynModal");
+    }
+
+    function toggleSwitch(key) {
+      state.switches[key] = !state.switches[key];
+      const el = document.getElementById("sw-" + key);
+      if (el) el.classList.toggle("on", state.switches[key]);
+      setStatus(`${SWITCH_HELP[key].label}: ${state.switches[key] ? "Activado" : "Desactivado"}`);
+    }
+
+    function openSwitchHelp(key, ev) {
+      if (ev) ev.stopPropagation();
+      const info = SWITCH_HELP[key];
+      const currentOn = state.switches[key];
+      document.getElementById("helpTitle").textContent = info ? info.label : "Ajuste del Bot";
+      document.getElementById("helpBody").innerHTML =
+        `<strong>Explicación:</strong><br />${info ? info.desc : ""}<br /><br />` +
+        `<strong>Sugerencia:</strong><br />${info ? info.tip : ""}`;
+      document.getElementById("helpCurrentCheck").innerHTML =
+        `Estado actual: <strong>${currentOn ? "Activado (Verde)" : "Desactivado"}</strong>.<br />` +
+        `<button class="btn-dark" style="margin-top:8px;" onclick="toggleSwitch('${key}'); openSwitchHelp('${key}');">Cambiar estado ahora</button>`;
+      document.getElementById("helpModal").classList.add("open");
+    }
+
+    function openHelp(key, ev) {
+      if (ev) ev.stopPropagation();
+      const info = HELP_DATA[key];
+      if (!info) return;
+      document.getElementById("helpTitle").textContent = info.title;
+      document.getElementById("helpBody").innerHTML =
+        `<strong>Explicación:</strong><br />${info.desc}<br /><br /><strong>Sugerencia:</strong><br />${info.tip}`;
+
+      let currentText = "";
+      if (key === "minPrice") currentText = `Valor actual: <strong>${document.getElementById("minPrice").value}</strong> (moneda local).`;
+      else if (key === "maxPrice") currentText = `Valor actual: <strong>${document.getElementById("maxPrice").value}</strong> (moneda local).`;
+      else if (key === "maxDistA") currentText = `Distancia máxima al punto A: <strong>${document.getElementById("maxDistA").value} km</strong>.`;
+      else if (key === "maxDistB") currentText = `Distancia máxima al punto B: <strong>${document.getElementById("maxDistB").value} km</strong>.`;
+      else if (key === "arrivalTime") currentText = `Tiempo de llegada configurado: <strong>${document.getElementById("arrivalTime").value} min</strong>.`;
+      else if (key === "pricePref") currentText = `Preferencia seleccionada: <strong>${state.pricePref}</strong>.`;
+      else if (key === "tagsToReject") currentText = `Etiquetas actuales: <strong>${document.getElementById("tagsInput").value || "(ninguna)"}</strong>.`;
+      else if (key === "maxAttempts") currentText = `Límite actual: <strong>${document.getElementById("maxAttemptsSlider").value} intentos</strong>.`;
+      else if (key === "dynamicRates") {
+        updateDynSummary();
+        currentText = document.getElementById("dynExampleBox").innerHTML;
+      }
+
+      document.getElementById("helpCurrentCheck").innerHTML = currentText;
+      document.getElementById("helpModal").classList.add("open");
+    }
+
+    function updateAttemptsBadge() {
+      const val = document.getElementById("maxAttemptsSlider").value;
+      document.getElementById("attemptsBadge").textContent = `${val} ${val == 1 ? "intento" : "intentos"}`;
+    }
+
+    function toggleMoreSection() {
+      const body = document.getElementById("moreSettingsBody");
+      const icon = document.getElementById("moreToggleIcon");
+      const isOpen = body.style.display !== "none";
+      body.style.display = isOpen ? "none" : "block";
+      icon.textContent = isOpen ? "▾" : "✕";
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabConductor").classList.toggle("active", tab === "conductor");
+      document.getElementById("tabRanking").classList.toggle("active", tab === "ranking");
+      document.getElementById("conductorContent").style.display = tab === "conductor" ? "block" : "none";
+      document.getElementById("rankingContent").style.display = tab === "ranking" ? "block" : "none";
+    }
+
+    function applySelectedProfile() {
+      const key = document.getElementById("profileSelect").value;
+      if (!key || !PRESETS[key]) {
+        setStatus("Selecciona un perfil primero");
+        return;
+      }
+      const p = PRESETS[key];
+      document.getElementById("minPrice").value = p.minPrice;
+      document.getElementById("maxPrice").value = p.maxPrice;
+      document.getElementById("maxDistA").value = p.maxDistA;
+      document.getElementById("maxDistB").value = p.maxDistB;
+      document.getElementById("arrivalTime").value = p.arrivalTime;
+      state.pricePref = p.pricePref;
+      state.baseRate = p.baseRate;
+      document.getElementById("pricePrefDisplay").textContent = p.pricePref;
+      updateDynSummary();
+      setStatus(`Perfil "${key}" aplicado`);
+    }
+
+    function handleProfileChange() {
+      const val = document.getElementById("profileSelect").value;
+      if (val) setStatus(`Perfil seleccionado: toca "Aplicar" para cargarlo`);
+    }
+
+    function saveCustomProfile() {
+      setStatus("Perfil guardado en la sesión actual");
+    }
+
+    function deleteSelectedProfile() {
+      document.getElementById("profileSelect").value = "";
+      setStatus("Selección de perfil limpiada");
+    }
+
+    function exportConfig() {
+      setStatus("Configuración lista para compartir");
+    }
+
+    function importConfig() {
+      setStatus("Importación disponible desde archivo o texto");
+    }
+
+    function resetDefaultConfig() {
+      document.getElementById("minPrice").value = 10;
+      document.getElementById("maxPrice").value = 100;
+      document.getElementById("maxDistA").value = 1.5;
+      document.getElementById("maxDistB").value = 15;
+      document.getElementById("arrivalTime").value = 0;
+      document.getElementById("tagsInput").value = "Mascota,silla,mesa";
+      document.getElementById("maxAttemptsSlider").value = 2;
+      updateAttemptsBadge();
+      state.pricePref = "Precio por km (B)";
+      document.getElementById("pricePrefDisplay").textContent = state.pricePref;
+      state.baseRate = 3.5;
+      state.switches.manualMode = false;
+      const manualEl = document.getElementById("sw-manualMode");
+      if (manualEl) manualEl.classList.remove("on");
+      state.tramos = [
+        {
+          from: 0,
+          to: 4,
+          rate: 3.5,
+          helpText: "Aquí le estamos diciendo al bot que cualquier viaje de 0 a 4 km busque cobrar 3.5 (ej. un viaje de 4 km buscará cobrar 14).",
+          exampleKm: 4
+        },
+        {
+          from: 4.1,
+          to: 7,
+          rate: 3.2,
+          helpText: "Aquí le estamos diciendo al bot que cualquier viaje de 4.1 a 7 km busque cobrar 3.2 (ej. un viaje de 5 km buscará cobrar 16).",
+          exampleKm: 5
+        },
+        {
+          from: 7.1,
+          to: 15,
+          rate: 3,
+          helpText: "Aquí le estamos diciendo al bot que cualquier viaje de 7.1 a 15 km busque cobrar 3 (ej. un viaje de 10 km buscará cobrar 30).",
+          exampleKm: 10
+        }
+      ];
+      updateDynSummary();
+      setStatus("Configuración restablecida por defecto");
+    }
+
+    function saveConfigAndSimulate() {
+      setStatus("Configuración guardada");
+      openSimModal();
+    }
+
+    function openSimModal() {
+      const minP = parseFloat(document.getElementById("minPrice").value) || 0;
+      const maxP = parseFloat(document.getElementById("maxPrice").value) || 999;
+      const maxA = parseFloat(document.getElementById("maxDistA").value) || 999;
+      const maxB = parseFloat(document.getElementById("maxDistB").value) || 999;
+      const maxAtt = document.getElementById("maxAttemptsSlider").value;
+      const rejectedTags = document.getElementById("tagsInput").value
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+
+      document.getElementById("simConfigSummary").innerHTML =
+        `<strong>Estado de oferta y acceso:</strong><br />` +
+        `• Oferta semiautomática: <strong>${state.switches.semiAutoOffer ? "ON (lápiz envía tarifa calculada con bot apagado)" : "OFF (monto manual en lápiz)"}</strong><br />` +
+        `• Oferta múltiple: <strong>${state.switches.multiOffer ? "ON (hasta 3 ofertas; espera confirmación y descarte)" : "OFF"}</strong><br />` +
+        `• Mostrar botón flotante: <strong>${state.switches.floatingButton ? "ON (botón activo/desactivar visible)" : "OFF"}</strong><br />` +
+        `• Modo manual: <strong>${state.switches.manualMode ? "ON" : "OFF"}</strong> · Intentos máx: <strong>${maxAtt}</strong>`;
+
+      const sampleRides = [
+        { title: "Viaje 1 · Ruta urbana estándar", price: 22, distA: 1.2, distB: 6.2, rating: 4.9, trips: 84, tag: "" },
+        { title: "Viaje 2 · Recogida lejana", price: 25, distA: 3.5, distB: 8.0, rating: 4.8, trips: 40, tag: "" },
+        { title: "Viaje 3 · Con etiqueta Mascota", price: 30, distA: 1.2, distB: 7.0, rating: 4.7, trips: 50, tag: "mascota" },
+        { title: "Viaje 4 · Oferta debajo del mínimo", price: 7, distA: 1.0, distB: 3.0, rating: 4.9, trips: 120, tag: "" }
+      ];
+
+      const container = document.getElementById("simRidesContainer");
+      container.innerHTML = "";
+
+      sampleRides.forEach((r) => {
+        const reasons = [];
+        if (r.price < minP) reasons.push(`Monto ${r.price} menor al mínimo (${minP})`);
+        if (r.price > maxP) reasons.push(`Monto ${r.price} supera el máximo (${maxP})`);
+        if (r.distA > maxA) reasons.push(`Punto A (${r.distA} km) supera el límite (${maxA} km)`);
+        if (r.distB > maxB) reasons.push(`Punto B (${r.distB} km) supera el límite (${maxB} km)`);
+        if (state.switches.avoidLowRating && r.rating < 4) reasons.push(`Calificación ${r.rating} ★ menor a 4 ★`);
+        if (state.switches.avoidFewTrips && r.trips < 15) reasons.push(`Cliente con ${r.trips} viajes (< 15)`);
+        if (state.switches.filterTags && r.tag && rejectedTags.includes(r.tag)) {
+          reasons.push(`Etiqueta "${r.tag}" rechazada`);
+        }
+
+        const accepted = reasons.length === 0;
+        const card = document.createElement("div");
+        card.className = "sim-ride-card";
+        card.innerHTML = `
+          <div class="sim-ride-top">
+            <strong style="font-size:13.5px;">${r.title}</strong>
+            <span class="pill-status ${accepted ? "pill-accept" : "pill-reject"}">
+              ${accepted ? "CUMPLE FILTROS" : "FILTRADO"}
+            </span>
+          </div>
+          <div class="sim-meta">
+            Monto: <strong>${r.price}</strong> · A: <strong>${r.distA} km</strong> · B: <strong>${r.distB} km</strong>${r.tag ? ` · Etiqueta: <strong>${r.tag}</strong>` : ""}<br />
+            ${accepted ? "Pasa todos los filtros activos de tu configuración." : "Motivo: " + reasons.join(" / ")}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById("simModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function backdropClose(ev, id) {
+      if (ev.target.id === id) closeModal(id);
+    }
+
+    updateAttemptsBadge();
+    updateDynSummary();
+  </script>
+</body>
+</html>
